@@ -1,0 +1,30 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Kiosque Famille",
+        "description": "Identifiants du portail. Ils sont enregistrés dans la configuration de Home Assistant.",
+        "data": {
+          "base_url": "Adresse du portail",
+          "codfam": "Identifiant de connexion",
+          "mdp": "Mot de passe"
+        }
+      },
+      "children": {
+        "title": "Enfants",
+        "description": "Choisissez les enfants à suivre.",
+        "data": {
+          "children": "Enfants"
+        }
+      }
+    },
+    "error": {
+      "auth_failed": "Identifiants refusés ou session déjà ouverte sur le portail.",
+      "cannot_connect": "Le portail est injoignable.",
+      "no_children": "Aucun enfant trouvé sur le portail."
+    },
+    "abort": {
+      "already_configured": "Ce compte est déjà configuré."
+    }
+  }
+}
