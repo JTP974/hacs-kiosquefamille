@@ -31,7 +31,7 @@
     "step": {
       "init": {
         "title": "Correspondances",
-        "description": "Format JSON. « activites » : une règle par motif, avec « type » (mercredi, hiver, noel, cantine ou ignorer) et, si besoin, « titre » pour renommer les événements. « prestations » : valeur « journée », « demi-journée » ou « ignorer » par code de prestation. Exemple : {\"activites\": [{\"motif\": \"ALSH PRINTEMPS\", \"type\": \"hiver\", \"titre\": \"ALSH printemps\"}, {\"motif\": \"PERISCOLAIRE\", \"type\": \"ignorer\"}], \"prestations\": {\"7103\": \"journée\", \"7105\": \"demi-journée\"}}",
+        "description": "Format JSON. « activites » : une règle par motif, avec « type » (mercredi, hiver, noel, cantine ou ignorer) et, si besoin, « titre » pour renommer les événements. « prestations » : valeur « journée », « demi-journée » ou « ignorer » par code de prestation. Un exemple est donné dans le README.",
         "data": {
           "correspondances": "Correspondances (JSON)"
         }

@@ -59,3 +59,9 @@ Ce projet n'est pas affilié à Technocarte ni à la commune. Il utilise le port
 ## Licence
 
 MIT, voir [LICENSE](LICENSE).
+
+## Exemple de configuration
+
+```json
+{"activites": [{"motif": "ALSH PRINTEMPS", "type": "hiver", "titre": "ALSH printemps"}, {"motif": "PERISCOLAIRE", "type": "ignorer"}], "prestations": {"7103": "journée", "7105": "demi-journée"}}
+```
