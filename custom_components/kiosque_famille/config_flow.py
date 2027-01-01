@@ -1,16 +1,30 @@
-"""Configuration : identifiants du portail, puis choix des enfants dans la liste du portail."""
+"""Configuration : identifiants du portail, choix des enfants, correspondances (options)."""
 from __future__ import annotations
 
 import hashlib
+import json
 import logging
 from typing import Any
 
 import voluptuous as vol
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
+from homeassistant.core import callback
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.selector import TextSelector, TextSelectorConfig
 
 from .api import KiosqueAuthError, KiosqueClient, KiosqueError
-from .const import CONF_BASE_URL, CONF_CHILDREN, CONF_CODFAM, CONF_MDP, DEFAULT_BASE_URL, DOMAIN
+from .const import (
+    CONF_BASE_URL,
+    CONF_CHILDREN,
+    CONF_CODFAM,
+    CONF_MDP,
+    CONF_RULES,
+    DEFAULT_BASE_URL,
+    DOMAIN,
+    EMPTY_RULES,
+    VALID_PRESTATION_VALUES,
+    VALID_RULE_TYPES,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -25,12 +39,56 @@ def _probe(base_url: str, codfam: str, mdp: str) -> list[tuple[str, str]]:
         client.logout()
 
 
+def parse_rules(text: str) -> dict[str, Any]:
+    """Valide le JSON des correspondances. Lève ValueError si la structure est incorrecte."""
+    data = json.loads(text) if text.strip() else {}
+    if not isinstance(data, dict):
+        raise ValueError("objet attendu")
+
+    activites_in = data.get("activites", [])
+    if not isinstance(activites_in, list):
+        raise ValueError("« activites » doit être une liste")
+    activites: list[dict[str, str]] = []
+    for rule in activites_in:
+        if not isinstance(rule, dict):
+            raise ValueError("règle invalide")
+        motif = rule.get("motif")
+        if not isinstance(motif, str) or not motif.strip():
+            raise ValueError("« motif » manquant")
+        rtype = rule.get("type")
+        if rtype not in VALID_RULE_TYPES:
+            raise ValueError("« type » invalide")
+        item = {"motif": motif.strip(), "type": rtype}
+        titre = rule.get("titre")
+        if titre is not None:
+            if not isinstance(titre, str) or not titre.strip():
+                raise ValueError("« titre » invalide")
+            item["titre"] = titre.strip()
+        activites.append(item)
+
+    prestations_in = data.get("prestations", {})
+    if not isinstance(prestations_in, dict):
+        raise ValueError("« prestations » doit être un objet")
+    prestations: dict[str, str] = {}
+    for code, value in prestations_in.items():
+        if not str(code).isdigit() or value not in VALID_PRESTATION_VALUES:
+            raise ValueError("prestation invalide")
+        prestations[str(code)] = value
+
+    return {"activites": activites, "prestations": prestations}
+
+
 class KiosqueConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
     def __init__(self) -> None:
         self._data: dict[str, Any] = {}
         self._children: dict[str, str] = {}
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: ConfigEntry) -> KiosqueOptionsFlow:
+        return KiosqueOptionsFlow()
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
@@ -74,9 +132,33 @@ class KiosqueConfigFlow(ConfigFlow, domain=DOMAIN):
             return self.async_create_entry(
                 title="Kiosque Famille",
                 data={**self._data, CONF_CHILDREN: children},
+                options={CONF_RULES: EMPTY_RULES},
             )
 
         schema = vol.Schema({
             vol.Required(CONF_CHILDREN): cv.multi_select(self._children),
         })
         return self.async_show_form(step_id="children", data_schema=schema)
+
+
+class KiosqueOptionsFlow(OptionsFlow):
+    """Correspondances : renommer des activités, en ajouter, ignorer des prestations."""
+
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            try:
+                rules = parse_rules(user_input[CONF_RULES])
+            except ValueError:
+                errors["base"] = "invalid_rules"
+            else:
+                return self.async_create_entry(title="", data={CONF_RULES: rules})
+
+        current = self.config_entry.options.get(CONF_RULES, EMPTY_RULES)
+        schema = vol.Schema({
+            vol.Required(
+                CONF_RULES,
+                default=json.dumps(current, indent=2, ensure_ascii=False),
+            ): TextSelector(TextSelectorConfig(multiline=True)),
+        })
+        return self.async_show_form(step_id="init", data_schema=schema, errors=errors)

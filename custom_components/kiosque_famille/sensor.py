@@ -17,7 +17,7 @@ from .const import CONF_CHILDREN, DOMAIN
 from .coordinator import ALSH_KINDS, KiosqueCoordinator, child_device_info, child_key
 
 
-def _dates(events: dict[str, dict[str, Any]], kinds: set[str] | tuple[str, ...]) -> list[date]:
+def _dates(events: dict[str, dict[str, Any]], kinds: tuple[str, ...] | set[str]) -> list[date]:
     return [date.fromisoformat(e["date"]) for e in events.values() if e["kind"] in kinds]
 
 
@@ -110,11 +110,16 @@ class KiosqueConnectionSensor(CoordinatorEntity[KiosqueCoordinator], SensorEntit
 
     @property
     def native_value(self) -> str:
-        return "erreur" if self.coordinator.data.get("last_error") else "ok"
+        if self.coordinator.data.get("last_error"):
+            return "erreur"
+        if self.coordinator.data.get("alertes"):
+            return "à vérifier"
+        return "ok"
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         return {
             "dernière réussite": self.coordinator.data.get("last_success"),
             "dernière erreur": self.coordinator.data.get("last_error"),
+            "alertes": self.coordinator.data.get("alertes", []),
         }

@@ -9,6 +9,11 @@ from .const import DOMAIN, PLATFORMS, STORAGE_VERSION
 from .coordinator import KiosqueCoordinator
 
 
+async def _async_reload_on_update(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Les correspondances sont enregistrées dans les options : on recharge l'entrée."""
+    await hass.config_entries.async_reload(entry.entry_id)
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     store = Store(hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}")
     coordinator = KiosqueCoordinator(hass, entry, store)
@@ -17,6 +22,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await coordinator.async_config_entry_first_refresh()
     coordinator.async_start_night_refresh()
     entry.async_on_unload(coordinator.async_stop)
+    entry.async_on_unload(entry.add_update_listener(_async_reload_on_update))
 
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)

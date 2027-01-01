@@ -1,12 +1,12 @@
 {
   "domain": "kiosque_famille",
   "name": "Kiosque Famille",
-  "codeowners": ["@JTP974"],
   "config_flow": true,
-  "documentation": "https://github.com/JTP974/hacs-kiosquefamille",
-  "integration_type": "service",
+  "documentation": "https://github.com/OWNER/kiosque-famille-ha",
+  "issue_tracker": "https://github.com/OWNER/kiosque-famille-ha/issues",
+  "codeowners": ["@OWNER"],
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://github.com/JTP974/hacs-kiosquefamille/issues",
+  "integration_type": "service",
   "requirements": [],
-  "version": "0.1.0"
+  "version": "0.2.1"
 }
