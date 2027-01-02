@@ -11,7 +11,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
 
-from .const import CONF_CHILDREN, DOMAIN
+from .const import DOMAIN, configured_children
 from .coordinator import (
     ALSH_KINDS,
     KiosqueCoordinator,
@@ -29,7 +29,7 @@ async def async_setup_entry(
     coordinator: KiosqueCoordinator = hass.data[DOMAIN][entry.entry_id]
     entities: list[CalendarEntity] = [
         KiosqueAlshCalendar(coordinator, entry.entry_id, child["id"], child["name"])
-        for child in entry.data.get(CONF_CHILDREN, [])
+        for child in configured_children(entry)
     ]
     entities.append(KiosqueCantineCalendar(coordinator, entry))
     async_add_entities(entities)
@@ -93,7 +93,7 @@ class KiosqueCantineCalendar(CoordinatorEntity[KiosqueCoordinator], CalendarEnti
 
     def __init__(self, coordinator: KiosqueCoordinator, entry: ConfigEntry) -> None:
         super().__init__(coordinator)
-        self._configured = {c["id"] for c in entry.data.get(CONF_CHILDREN, [])}
+        self._configured = {c["id"] for c in configured_children(entry)}
         self._attr_unique_id = f"{entry.entry_id}_cantine"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},

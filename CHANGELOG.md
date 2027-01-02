@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.5
+
+- Règle « exclure » dans les correspondances : les personnes dont le libellé correspond (parents) n'apparaissent plus dans la liste des enfants ni dans les alertes.
+
+## 0.2.4
+
+- Le mot de passe du portail est saisi masqué dans le formulaire de configuration.
+
+## 0.2.3
+
+- Les options proposent un menu : « Correspondances » et « Enfants suivis ». La liste des enfants se modifie sans supprimer l'intégration : elle est relue sur le portail, et les enfants décochés ne sont plus lus.
+
 ## 0.2.2
 
 - Section « enfants » dans les correspondances : un motif tiré du libellé du portail et un nom d'affichage. Le nom s'applique au calendrier cantine, par exemple « Cantine – ENFANT1 ».

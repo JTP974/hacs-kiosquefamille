@@ -38,4 +38,15 @@ KNOWN_IGNORED_PRESTATIONS = {
     "mercredi": {"6764", "6765", "6766", "6767", "6776", "4452", "4456"},
 }
 
-EMPTY_RULES = {"enfants": [], "activites": [], "prestations": {}}
+EMPTY_RULES = {"enfants": [], "exclure": [], "activites": [], "prestations": {}}
+
+
+def configured_children(entry) -> list[dict[str, str]]:
+    """Enfants suivis : ceux choisis dans les options, sinon ceux de la configuration initiale."""
+    return entry.options.get(CONF_CHILDREN, entry.data.get(CONF_CHILDREN, []))
+
+
+def excluded_person(label: str, rules) -> bool:
+    """Vrai si le libellé d'une personne du portail figure dans « exclure » (ex. un parent)."""
+    low = label.casefold()
+    return any(str(m).strip() and str(m).strip().casefold() in low for m in rules.get("exclure", []))

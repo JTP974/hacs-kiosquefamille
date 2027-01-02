@@ -28,17 +28,35 @@
     }
   },
   "options": {
-    "step": {
+     "step": {
       "init": {
+        "menu_options": {
+          "rules": "Correspondances",
+          "children": "Enfants suivis"
+        }
+      },
+      "rules": {
         "title": "Correspondances",
                 "description": "Format JSON. « activites » : une règle par motif, avec « type » (mercredi, hiver, noel, cantine ou ignorer) et, si besoin, « titre » pour renommer les événements. « prestations » : valeur « journée », « demi-journée » ou « ignorer » par code de prestation. Un exemple est donné dans le README.",
         "data": {
           "correspondances": "Correspondances (JSON)"
         }
+      },
+      "children": {
+        "title": "Enfants suivis",
+        "description": "Cochez les enfants à suivre. La liste vient du portail. Les enfants non cochés ne sont plus lus ; leurs événements passés restent.",
+        "data": {
+          "children": "Enfants"
+        }
       }
     },
     "error": {
-      "invalid_rules": "JSON invalide ou valeurs non reconnues. Vérifie le format ci-dessus."
+      "invalid_rules": "JSON invalide ou valeurs non reconnues. Vérifie le format ci-dessus.",
+      "no_child_selected": "Coche au moins un enfant."
+    },
+    "abort": {
+      "auth_failed": "Identifiants refusés ou session déjà ouverte sur le portail.",
+      "cannot_connect": "Le portail est injoignable."
     }
   }
 }

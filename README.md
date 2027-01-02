@@ -64,4 +64,14 @@ MIT, voir [LICENSE](LICENSE).
 
 ```json
 {"activites": [{"motif": "ALSH PRINTEMPS", "type": "hiver", "titre": "ALSH printemps"}, {"motif": "PERISCOLAIRE", "type": "ignorer"}], "prestations": {"7103": "journée", "7105": "demi-journée"}}
+
+
+
+Les parents sont identifiés comme des enfants, pour les exclure : 
+{
+  "exclure": ["NOM DU PARENT"],
+  "enfants": [],
+  "activites": [],
+  "prestations": {}
+}
 ```

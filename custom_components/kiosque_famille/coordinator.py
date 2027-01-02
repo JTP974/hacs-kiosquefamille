@@ -34,6 +34,8 @@ from .const import (
     DOMAIN,
     EMPTY_RULES,
     FULL_DAY_PRESTATIONS,
+    configured_children,
+    excluded_person,
     HALF_DAY_PRESTATIONS,
     NIGHT_HOUR,
     NIGHT_MINUTE,
@@ -206,7 +208,7 @@ class KiosqueCoordinator(DataUpdateCoordinator):
         results: dict[tuple[str, int, int], tuple[list[Booking], ParseReport]] = {}
         try:
             client.login()
-            present = client.list_children()
+            present = [(cid, lab) for cid, lab in client.list_children() if not excluded_person(lab, rules)]
             present_ids = {cid for cid, _ in present}
             for child in children:
                 if child["id"] not in present_ids:
@@ -234,7 +236,7 @@ class KiosqueCoordinator(DataUpdateCoordinator):
     async def _async_update_data(self) -> dict[str, Any]:
         today = dt_util.now().date()
         months = _months(today)
-        children = self.entry.data.get(CONF_CHILDREN, [])
+        children = configured_children(self.entry)
         rules = self.rules()
 
         try:

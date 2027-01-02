@@ -13,7 +13,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
 
-from .const import CONF_CHILDREN, DOMAIN
+from .const import DOMAIN, configured_children
 from .coordinator import ALSH_KINDS, KiosqueCoordinator, child_device_info, child_key
 
 
@@ -54,7 +54,7 @@ async def async_setup_entry(
 ) -> None:
     coordinator: KiosqueCoordinator = hass.data[DOMAIN][entry.entry_id]
     entities: list[SensorEntity] = [KiosqueConnectionSensor(coordinator, entry.entry_id)]
-    for child in entry.data.get(CONF_CHILDREN, []):
+    for child in configured_children(entry):
         for key, name, fn, device_class in CHILD_SENSORS:
             entities.append(
                 KiosqueChildSensor(coordinator, entry.entry_id, child["id"], child["name"], key, name, fn, device_class)
