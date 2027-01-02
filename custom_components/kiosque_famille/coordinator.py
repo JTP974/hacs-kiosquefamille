@@ -71,6 +71,16 @@ def base_name(kind: str, label: str, rules: dict[str, Any]) -> str:
     return KIND_NAMES[kind]
 
 
+def display_name(child_name: str, rules: dict[str, Any]) -> str:
+    """Nom affiché d'un enfant : correspondance « enfants » (motif dans le libellé), sinon libellé."""
+    low = child_name.casefold()
+    for rule in rules.get("enfants", []):
+        motif = str(rule.get("motif", "")).casefold()
+        if motif and motif in low:
+            return rule.get("nom") or child_name
+    return child_name
+
+
 def _part(prestations: list[str], pmap: dict[str, str]) -> str:
     full = FULL_DAY_PRESTATIONS | {p for p, v in pmap.items() if v == "journée"}
     half = HALF_DAY_PRESTATIONS | {p for p, v in pmap.items() if v == "demi-journée"}

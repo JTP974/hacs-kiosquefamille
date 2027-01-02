@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2
+
+- Section « enfants » dans les correspondances : un motif tiré du libellé du portail et un nom d'affichage. Le nom s'applique au calendrier cantine, par exemple « Cantine – ENFANT1 ».
+
 ## 0.2.1
 
 - Nouveau calendrier « Cantine » commun à tous les enfants : un événement par enfant et par jour réservé, titré « Cantine – nom de l'enfant ».

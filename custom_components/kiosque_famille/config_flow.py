@@ -45,6 +45,21 @@ def parse_rules(text: str) -> dict[str, Any]:
     if not isinstance(data, dict):
         raise ValueError("objet attendu")
 
+    enfants_in = data.get("enfants", [])
+    if not isinstance(enfants_in, list):
+        raise ValueError("« enfants » doit être une liste")
+    enfants: list[dict[str, str]] = []
+    for item in enfants_in:
+        if not isinstance(item, dict):
+            raise ValueError("règle enfant invalide")
+        motif = item.get("motif")
+        nom = item.get("nom")
+        if not isinstance(motif, str) or not motif.strip():
+            raise ValueError("« motif » manquant")
+        if not isinstance(nom, str) or not nom.strip():
+            raise ValueError("« nom » manquant")
+        enfants.append({"motif": motif.strip(), "nom": nom.strip()})
+
     activites_in = data.get("activites", [])
     if not isinstance(activites_in, list):
         raise ValueError("« activites » doit être une liste")
@@ -75,7 +90,7 @@ def parse_rules(text: str) -> dict[str, Any]:
             raise ValueError("prestation invalide")
         prestations[str(code)] = value
 
-    return {"activites": activites, "prestations": prestations}
+    return {"enfants": enfants, "activites": activites, "prestations": prestations}
 
 
 class KiosqueConfigFlow(ConfigFlow, domain=DOMAIN):

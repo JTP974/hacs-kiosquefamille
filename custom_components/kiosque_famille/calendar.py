@@ -16,6 +16,7 @@ from .coordinator import (
     ALSH_KINDS,
     KiosqueCoordinator,
     base_name,
+    display_name,
     child_device_info,
     child_key,
     event_title,
@@ -106,7 +107,7 @@ class KiosqueCantineCalendar(CoordinatorEntity[KiosqueCoordinator], CalendarEnti
         for cid, child in self.coordinator.data["children"].items():
             if cid not in self._configured:
                 continue  # enfant retiré de la configuration : on ne l'affiche plus
-            name = child.get("name", "")
+            name = display_name(child.get("name", ""), rules)
             for e in child.get("events", {}).values():
                 if e["kind"] != "cantine":
                     continue

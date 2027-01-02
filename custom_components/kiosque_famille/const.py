@@ -38,4 +38,4 @@ KNOWN_IGNORED_PRESTATIONS = {
     "mercredi": {"6764", "6765", "6766", "6767", "6776", "4452", "4456"},
 }
 
-EMPTY_RULES = {"activites": [], "prestations": {}}
+EMPTY_RULES = {"enfants": [], "activites": [], "prestations": {}}
